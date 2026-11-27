@@ -1,0 +1,183 @@
+======================================================================
+                         WALID3334
+                 GESTION DES RÉSERVATIONS DE SALLES
+                     NOTICE DU LIVRABLE FINAL
+======================================================================
+
+Réalisé par : Walid Moumni
+Établissement : ENSA Safi
+Filière : Génie Informatique et Intelligence Artificielle
+
+1. PRÉSENTATION DU PROJET
+----------------------------------------------------------------------
+WALID3334 est une application de gestion des réservations de salles
+reposant sur une architecture client-serveur. Elle permet de consulter
+les salles, de vérifier leur disponibilité et de gérer les réservations.
+L'administrateur dispose également de fonctionnalités de gestion des salles.
+
+Technologies : Java 21, Swing, JDBC, MySQL, sockets TCP, threads,
+synchronisation, sérialisation Java, gestion des fichiers et Maven.
+
+2. STRUCTURE DU LIVRABLE
+----------------------------------------------------------------------
+GestionReservations_Walid_Moumni/
+|-- walid3334-client.jar       : application graphique Swing
+|-- walid3334-server.jar       : serveur TCP et accès à MySQL
+|-- reservationdb.sql         : export de la base de données
+|-- LIVRABLE.txt               : présente notice
+`-- Code_Source/
+    |-- pom.xml                : configuration Maven
+    `-- src/                  : sources Java et classes de validation
+
+3. PRÉREQUIS
+----------------------------------------------------------------------
+- Java 21 (vérifier avec la commande : java -version).
+- MySQL Server, par exemple via WampServer.
+- phpMyAdmin pour importer la base si WampServer est utilisé.
+- Port TCP 5000 disponible.
+
+IntelliJ IDEA et Maven ne sont pas nécessaires pour exécuter les JAR.
+MySQL doit rester démarré pendant l'utilisation de l'application.
+Apache et phpMyAdmin ne sont nécessaires que si l'on utilise cette
+interface web pour importer ou administrer la base.
+
+4. INSTALLATION DE LA BASE DE DONNÉES
+----------------------------------------------------------------------
+1) Démarrer WampServer et vérifier que le service MySQL est actif.
+2) Ouvrir http://localhost/phpmyadmin.
+3) Créer une base nommée reservationdb (si elle n'existe pas).
+4) Sélectionner reservationdb, puis cliquer sur Importer.
+5) Choisir le fichier reservationdb.sql fourni et le format SQL.
+6) Cliquer sur Importer ou Exécuter.
+7) Vérifier la présence des tables utilisateur, salle et reservation.
+
+Utiliser de préférence une base de démonstration vide. Ne pas écraser
+une base existante contenant des données importantes.
+
+5. CONFIGURATION MYSQL ET MODIFICATION DU PORT
+----------------------------------------------------------------------
+Configuration par défaut de l'application :
+  Hôte          : localhost
+  Port MySQL    : 3309
+  Base          : reservationdb
+  Utilisateur   : root
+  Mot de passe  : vide
+
+Le port MySQL peut être différent sur un autre ordinateur (ex. 3306).
+Dans phpMyAdmin, exécuter SELECT @@port; pour connaître le port de
+l'instance MySQL utilisée.
+
+Il est possible d'adapter la connexion sans modifier le code Java
+ni recompiler les fichiers JAR.
+
+Ouvrir PowerShell dans le dossier contenant les JAR et exécuter :
+
+$env:RESERVATION_DB_URL="jdbc:mysql://localhost:3306/reservationdb"
+$env:RESERVATION_DB_USER="root"
+$env:RESERVATION_DB_PASSWORD=""
+java -jar .\walid3334-server.jar
+
+Remplacer 3306 par le port réel (3309, 3306, etc.) et renseigner
+l'utilisateur et le mot de passe MySQL locaux si nécessaire.
+Les variables s'appliquent au terminal PowerShell courant et doivent
+être définies avant le lancement du serveur. Si la configuration change,
+arrêter puis redémarrer le serveur.
+Ne pas communiquer de mot de passe MySQL personnel dans le livrable.
+
+6. DÉMARRAGE DU SERVEUR ET DU CLIENT
+----------------------------------------------------------------------
+Étape A : démarrer le serveur
+
+Si la configuration MySQL par défaut convient, ouvrir PowerShell dans
+le dossier du livrable et exécuter :
+
+java -jar .\walid3334-server.jar
+
+Sinon, utiliser les commandes de la section 5 à la place.
+Message attendu : Serveur démarré sur 127.0.0.1:5000.
+Garder ce terminal ouvert.
+
+Étape B : démarrer le client
+
+Ouvrir un deuxième terminal PowerShell dans le même dossier :
+
+java -jar .\walid3334-client.jar
+
+Dans la fenêtre de connexion, saisir 127.0.0.1 comme adresse du serveur,
+puis utiliser l'un des comptes de démonstration ci-dessous.
+Le port TCP utilisé est 5000 ; il est fixé dans le code.
+
+7. COMPTES DE DÉMONSTRATION
+----------------------------------------------------------------------
+Compte administrateur (ADMIN)
+  Email        : admin@ensa.test
+  Mot de passe : Admin123!
+
+Compte utilisateur 1 (USER)
+  Email        : walid@ensa.test
+  Mot de passe : Walid23!
+
+Compte utilisateur 2 (USER)
+  Email        : sara@reserva.test
+  Mot de passe : Sara123!
+
+Ces comptes sont ceux prévus par le script SQL de la version V2.
+Ils doivent être présents dans la base exportée pour fonctionner.
+Ils sont réservés à la démonstration et aux tests.
+
+8. GUIDE D'UTILISATION
+----------------------------------------------------------------------
+Administrateur : consulter le tableau de bord, gérer les salles et
+consulter ou gérer l'ensemble des réservations.
+
+Utilisateur : consulter les salles, vérifier la disponibilité d'un
+créneau et gérer ses propres réservations (création, modification,
+annulation ou suppression), rechercher et filtrer les réservations.
+
+Fonctionnalités complémentaires : export CSV, sauvegarde et lecture
+binaire des réservations, journalisation des opérations dans logs.txt
+(côté serveur).
+
+9. SCÉNARIOS DE VALIDATION
+----------------------------------------------------------------------
+- Vérifier la connexion avec un compte valide et un mot de passe invalide.
+- Tester la gestion des salles avec un compte administrateur.
+- Créer, modifier et annuler une réservation.
+- Lancer trois instances du client avec trois terminaux et se connecter
+  avec les trois comptes de démonstration.
+- Tenter de réserver simultanément le même créneau d'une salle libre.
+  Résultat attendu : une seule réservation réussit, les autres sont refusées.
+- Tester l'export CSV, la sauvegarde et la lecture du fichier binaire.
+- Vérifier la génération du fichier logs.txt après traitement des requêtes.
+
+Les tests ci-dessus décrivent les vérifications à réaliser ; ils ne
+constituent pas un procès-verbal de tests réussis.
+
+10. RÉSOLUTION DES PROBLÈMES COURANTS
+----------------------------------------------------------------------
+- Unable to access jarfile : vérifier le nom du JAR et le dossier courant
+  (commande : Get-ChildItem *.jar).
+- UnsupportedClassVersionError : utiliser Java 21 ou une version compatible.
+- Communications link failure : vérifier que MySQL est démarré et que
+  le port JDBC est correct (section 5).
+- Access denied for user : vérifier l'utilisateur et le mot de passe MySQL.
+- Unknown database : vérifier l'importation de reservationdb.sql.
+- Connexion au serveur impossible : démarrer le JAR serveur en premier
+  et vérifier l'adresse 127.0.0.1.
+- Port TCP 5000 déjà utilisé : exécuter netstat -ano | findstr :5000,
+  identifier le processus qui écoute sur ce port, puis fermer ce processus
+  s'il peut être arrêté sans risque. Relancer ensuite le serveur.
+  Ne pas modifier le port TCP 5000 demandé dans le projet.
+
+11. ARRÊT DE L'APPLICATION
+----------------------------------------------------------------------
+1) Se déconnecter et fermer les fenêtres clientes.
+2) Dans le terminal du serveur, appuyer sur Ctrl+C.
+3) Arrêter MySQL si aucune autre application ne l'utilise.
+
+Note : la communication TCP n'est pas chiffrée. Utiliser localhost ou
+un réseau de test de confiance, sans exposer le serveur sur Internet.
+
+======================================================================
+                         FIN DE LA NOTICE
+======================================================================
